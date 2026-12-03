@@ -1556,7 +1556,7 @@ Return ONLY JSON: {"posts":[{"ref":"exact ref","text":"...","imagePrompt":"..."}
     const out=await this.applyAgent(await this.callAgent("review_status",y),"review_status",y);
     this.put(key,2);return out;
   }
-  // 早上补日程：今天角色的计划不到 3 条（比如昨晚没聊天、整理没产出待办），就按最近几天的习惯补到 4–5 条。一天最多调一次模型。
+  // 早上补日程：今天角色的计划不到 3 条（比如昨晚日记没附待办），就补到 3 条。一天最多调一次模型。
   async morningPlanTick(){
     const st=this.settings();if(!st.agent?.profileId)return;
     const ln=this.localNow(),day=ln.date,[h,m]=String(ln.time).split(":").map(Number);
@@ -1566,7 +1566,7 @@ Return ONLY JSON: {"posts":[{"ref":"exact ref","text":"...","imagePrompt":"..."}
     const todays=sched.filter(x=>x.date===day&&x.status!=="cancelled"&&!x.changedFrom);
     if(todays.length>=3){this.put(key,2);return;}
     this.put(key,tries+1);
-    const need=Math.max(1,(4+Math.floor(Math.random()*2))-todays.length);
+    const need=3-todays.length; // 只补到 3 条
     const recent=[1,2,3].map(i=>{const d=this.isoPlus(day,-i);const xs=sched.filter(x=>x.date===d).map(x=>`  - ${x.time?x.time+" ":""}${x.text}${x.status&&x.status!=="planned"?` (${x.status})`:""}`);return `${d} (${this.weekdayOf(d)}):\n${xs.join("\n")||"  (none)"}`;}).join("\n");
     const prevDiary=this.list("diary").filter(x=>x.owner==="character"&&x.date<day).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-1)[0];
     const lang=String(st.agent.language||"").trim();
